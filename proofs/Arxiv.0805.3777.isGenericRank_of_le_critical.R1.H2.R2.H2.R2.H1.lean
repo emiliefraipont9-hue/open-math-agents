@@ -484,7 +484,9 @@ theorem OMA.solution : OMA.R_Arxiv_0805_3777_isGenericRank_of_le_critical_R1_H2_
           push_cast; linear_combination -h
         have hnat : (t.val + 1) * (s.val + 1) = 1 := Nat.cast_injective hmul
         have hne : t.val ≠ s.val := fun heq => hts (Fin.ext heq)
-        nlinarith
+        have hle1 : t.val + 1 ≤ (t.val + 1) * (s.val + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+        have hle2 : s.val + 1 ≤ (t.val + 1) * (s.val + 1) := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+        omega
       let f : Fin 3 → Fin 2 → Fin 2 → ℂ := fun i p q =>
         F i (if p = 0 then r0 t else r1 t) (if q = 0 then c0 s else c1 s)
       change ∀ i p q, f i p q = 0
@@ -534,16 +536,17 @@ theorem OMA.solution : OMA.R_Arxiv_0805_3777_isGenericRank_of_le_critical_R1_H2_
             simp [hq1, c1, s]; omega
         rw [hl]
         by_cases hts : t = s
-        · subst hts
+        · rw [← hts]
           by_cases hq : q = 0
-          · subst hq; simpa using hdiag t i p 0
+          · rw [hq]; simpa using hdiag t i p 0
           · have hq1 : q = 1 := Fin.ext (by
               have := q.isLt
               have hne : q.val ≠ 0 := fun h => hq (Fin.ext h)
               omega)
-            subst hq1; simpa using hdiag t i p 1
+            rw [hq1]; simpa using hdiag t i p 1
         · exact hoff t s hts i p q
-    ext T
+    apply LinearMap.ext
+    intro T
     rw [hφ_eval]
     simp [hF_zero]
   intro T
